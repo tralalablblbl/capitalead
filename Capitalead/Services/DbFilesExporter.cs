@@ -374,7 +374,11 @@ public class DbFilesExporter(
                     if (prospects.Any())
                     {
                         await using var writer = new StreamWriter(Path.Combine(directory, fileName));
-                        await using var csv = new CsvWriter(writer, CultureInfo.CurrentCulture);
+                        await using var csv = CsvWriter.Create(writer, new CsvWriterOptions
+                        {
+                            FormatProvider = CultureInfo.CurrentCulture,
+                            Separator = char.Parse(CultureInfo.CurrentCulture.TextInfo.ListSeparator)
+                        });
                         await csv.WriteRecordsAsync(prospects);
                         logger.LogInformation("Exported {File}", fileName);
                     }
